@@ -1,0 +1,17 @@
+# Env & OS
+.env
+.DS_Store
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+
+# Backend (Java / Maven)
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# Frontend (Angular / Node)
+node_modules/
+dist/
+.angular/
