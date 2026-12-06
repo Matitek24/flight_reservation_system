@@ -1,5 +1,6 @@
 package admin.backend.dto;
 
+import admin.backend.model.Airport;
 import admin.backend.model.TripType;
 import jakarta.validation.constraints.*;
 
@@ -16,13 +17,11 @@ public final class FlightDto {
             @Size(max = 20)
             String flightNumber,
 
-            @NotBlank(message = "Miejsce wylotu jest wymagane")
-            @Size(max = 100)
-            String origin,
+            @NotNull(message = "Lotnisko wylotu jest wymagane")
+            Airport origin,
 
-            @NotBlank(message = "Miejsce przylotu jest wymagane")
-            @Size(max = 100)
-            String destination,
+            @NotNull(message = "Lotnisko przylotu jest wymagane")
+            Airport destination,
 
             @NotNull(message = "Data wylotu jest wymagana")
             LocalDateTime departureTime,
@@ -48,13 +47,11 @@ public final class FlightDto {
     public record Response(
             Long id,
             String flightNumber,
-            String origin,
-            String destination,
+            AirportDto origin,
+            AirportDto destination,
             LocalDateTime departureTime,
             Integer durationMinutes,
             TripType tripType,
             Integer rowsCount,
-            Integer seatsPerRow,
-            List<String> occupiedSeats
-    ) {}
+            Integer seatsPerRow) {}
 }

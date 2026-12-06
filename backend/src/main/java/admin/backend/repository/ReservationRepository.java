@@ -30,6 +30,10 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     boolean existsByPassengerIdAndStatus(Long passengerId, ReservationStatus status);
 
+    boolean existsByFlightId(Long flightId);
+
+    boolean existsByPassengerId(Long passengerId);
+
     @Query("SELECT r.seatNumber FROM Reservation r WHERE r.flight.id = :flightId AND r.status = :status")
-    List<String> findSeatNumbersByFlighIdAndStatus(@Param("flight_id") Long flightId, @Param("status") ReservationStatus status);
+    List<String> findSeatNumbersByFlightIdAndStatus(@Param("flightId") Long flightId, @Param("status") ReservationStatus status);
 }

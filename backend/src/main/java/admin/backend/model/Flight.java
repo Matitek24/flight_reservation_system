@@ -1,6 +1,10 @@
 package admin.backend.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -10,9 +14,21 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
-@Builder
 public class Flight {
+
+    public Flight(String flightNumber, Airport origin, Airport destination,
+                  LocalDateTime departureTime, Integer durationMinutes,
+                  TripType tripType, Integer rowsCount, Integer seatsPerRow) {
+        this.flightNumber = flightNumber;
+        this.origin = origin;
+        this.destination = destination;
+        this.departureTime = departureTime;
+        this.durationMinutes = durationMinutes;
+        this.tripType = tripType;
+        this.rowsCount = rowsCount;
+        this.seatsPerRow = seatsPerRow;
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
@@ -20,11 +36,13 @@ public class Flight {
     @Column(name = "flight_number", nullable = false, length = 20)
     private String flightNumber;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 100)
-    private String origin;
+    private Airport origin;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 100)
-    private String destination;
+    private Airport destination;
 
     @Column(name = "departure_time", nullable = false)
     private LocalDateTime departureTime;
@@ -41,4 +59,5 @@ public class Flight {
 
     @Column(name = "seats_per_row", nullable = false)
     private Integer seatsPerRow;
+
 }
