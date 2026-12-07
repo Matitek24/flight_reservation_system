@@ -1,6 +1,7 @@
 package admin.backend.service;
 
 import admin.backend.dto.ReservationDto;
+import admin.backend.event.ReservationCreatedEvent;
 import admin.backend.exception.BusinessRuleException;
 import admin.backend.exception.ConflictException;
 import admin.backend.exception.ResourceNotFoundException;
@@ -8,6 +9,7 @@ import admin.backend.model.*;
 import admin.backend.repository.FlightRepository;
 import admin.backend.repository.PassengerRepository;
 import admin.backend.repository.ReservationRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,11 +22,13 @@ public class ReservationService {
     private final ReservationRepository reservationRepository;
     private final FlightRepository flightRepository;
     private final PassengerRepository passengerRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public ReservationService( ReservationRepository reservationRepository,  FlightRepository flightRepository,  PassengerRepository passengerRepository) {
+    public ReservationService(ReservationRepository reservationRepository, FlightRepository flightRepository, PassengerRepository passengerRepository, ApplicationEventPublisher eventPublisher) {
         this.reservationRepository = reservationRepository;
         this.flightRepository = flightRepository;
         this.passengerRepository = passengerRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional(readOnly = true)
@@ -85,6 +89,16 @@ public class ReservationService {
 
 
         Reservation saved = reservationRepository.save(reservation);
+
+        eventPublisher.publishEvent(new ReservationCreatedEvent(
+                passenger.getEmail(),
+                passenger.getFirstName(),
+                saved.getReservationNumber(),
+                flight.getFlightNumber(),
+                flight.getDepartureTime(),
+                saved.getSeatNumber()
+        ));
+
         return toResponse(saved);
     }
 

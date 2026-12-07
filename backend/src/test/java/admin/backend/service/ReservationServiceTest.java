@@ -1,6 +1,7 @@
 package admin.backend.service;
 
 import admin.backend.dto.ReservationDto;
+import admin.backend.event.ReservationCreatedEvent;
 import admin.backend.exception.BusinessRuleException;
 import admin.backend.exception.ConflictException;
 import admin.backend.exception.ResourceNotFoundException;
@@ -14,6 +15,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -34,6 +36,9 @@ public class ReservationServiceTest {
 
     @Mock
     private PassengerRepository passengerRepository;
+
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
 
     @InjectMocks
     private ReservationService reservationService;
@@ -62,6 +67,8 @@ public class ReservationServiceTest {
         verify(reservationRepository).save(captor.capture());
         assertThat(captor.getValue().getPassenger()).isEqualTo(passenger);
         verify(passengerRepository, never()).save(any());
+
+        verify(eventPublisher).publishEvent(any(ReservationCreatedEvent.class));
     }
 
     @Test
