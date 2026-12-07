@@ -24,6 +24,7 @@ public final class FlightDto {
             Airport destination,
 
             @NotNull(message = "Data wylotu jest wymagana")
+            @Future(message = "Data wylotu musi być w przyszłości")
             LocalDateTime departureTime,
 
             @NotNull(message = "Czas trwania lotu jest wymagany")

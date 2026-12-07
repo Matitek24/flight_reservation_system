@@ -11,9 +11,17 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class Passenger {
+
+    public Passenger(String firstName, String lastName, String email, String phoneNumber){
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
+        this.phoneNumber = phoneNumber;
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    private Long id;
 
     @Column(name = "first_name", nullable = false, length = 100)
     private String firstName;

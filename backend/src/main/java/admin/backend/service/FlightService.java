@@ -2,23 +2,19 @@ package admin.backend.service;
 
 import admin.backend.dto.AirportDto;
 import admin.backend.dto.FlightDto;
-import admin.backend.dto.PassengerDto;
+import admin.backend.exception.BusinessRuleException;
+import admin.backend.exception.ConflictException;
+import admin.backend.exception.ResourceNotFoundException;
 import admin.backend.model.Airport;
 import admin.backend.model.Flight;
-import admin.backend.model.Passenger;
 import admin.backend.model.ReservationStatus;
 import admin.backend.repository.FlightRepository;
-import admin.backend.repository.PassengerRepository;
 import admin.backend.repository.ReservationRepository;
-import lombok.Getter;
-import lombok.Setter;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.List;
-import java.util.stream.Collectors;
 
 
 @Service
@@ -55,6 +51,7 @@ public class FlightService {
     @Transactional
     public FlightDto.Response createFlight(FlightDto.Request request){
         validateRoute(request.origin(), request.destination());
+        validateDepartureTime(request.departureTime());
         Flight flight = new Flight(
                 request.flightNumber().trim().toUpperCase(),
                 request.origin(),
@@ -74,6 +71,7 @@ public class FlightService {
     @Transactional
     public FlightDto.Response updateFlight(Long id, FlightDto.Request request){
         validateRoute(request.origin(), request.destination());
+        validateDepartureTime(request.departureTime());
         Flight flight = findFlightOrThrowException(id);
 
         flight.setFlightNumber(request.flightNumber().trim().toUpperCase());
@@ -94,10 +92,7 @@ public class FlightService {
 
         // protect of deleting flight with any resevation
         if(reservationRepository.existsByFlightId(id)){
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "nie mozna usunac tego lotu bo ma rezerwacje"
-            );
+            throw new ConflictException("nie mozna usunac tego lotu bo ma rezerwacje");
         }
         flightRepository.delete(flight);
     }
@@ -105,17 +100,16 @@ public class FlightService {
     // Help Methods
 
     private Flight findFlightOrThrowException(Long id){
-        return flightRepository.findById(id).orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.NOT_FOUND,
-                "Nie znaleziono lotu o ID: " + id
-        ));
+        return flightRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono lotu o ID: " + id));
     }
     private void validateRoute(Airport origin, Airport destination) {
         if (origin == destination) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Lotnisko wylotu i przylotu nie mogą być takie same"
-            );
+            throw new BusinessRuleException("Lotnisko wylotu i przylotu nie mogą być takie same");
+        }
+    }
+    private void validateDepartureTime(LocalDateTime departureTime) {
+        if (departureTime.isBefore(LocalDateTime.now())) {
+            throw new BusinessRuleException("Data wylotu nie może być w przeszłości");
         }
     }
 
