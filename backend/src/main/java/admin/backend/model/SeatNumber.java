@@ -1,5 +1,7 @@
 package admin.backend.model;
 
+import admin.backend.exception.BusinessRuleException;
+
 public record SeatNumber(int row, char column) {
 
     public static SeatNumber parse(String raw) {
@@ -23,7 +25,7 @@ public record SeatNumber(int row, char column) {
         char maxColumn = (char) ('A' + seatsPerRow - 1);
 
         if (row < 1 || row > rowsCount || column < 'A' || column > maxColumn) {
-            throw new IllegalArgumentException(
+            throw new BusinessRuleException(
                     "Miejsce " + value() + " nie istnieje w tym locie (dozwolone: 1-"
                             + rowsCount + ", A-" + maxColumn + ")"
             );

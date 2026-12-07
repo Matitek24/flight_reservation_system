@@ -12,12 +12,6 @@ import lombok.*;
 @Builder
 public class Passenger {
 
-    public Passenger(String firstName, String lastName, String email, String phoneNumber){
-        this.firstName = firstName;
-        this.lastName = lastName;
-        this.email = email;
-        this.phoneNumber = phoneNumber;
-    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

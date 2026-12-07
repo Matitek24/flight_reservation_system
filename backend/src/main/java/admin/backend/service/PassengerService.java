@@ -51,12 +51,12 @@ public class PassengerService {
             throw new ConflictException("Pasazer z adresem " + normalizeMail + " Juz istnieje");
         }
 
-        Passenger passenger = new Passenger(
-                request.firstName().trim(),
-                request.lastName().trim(),
-                normalizeMail,
-                request.phoneNumber().trim()
-        );
+        Passenger passenger = Passenger.builder()
+                .firstName(request.firstName().trim())
+                .lastName(request.lastName().trim())
+                .email(normalizeMail)
+                .phoneNumber(normalizePhoneNumber(request.phoneNumber()))
+                .build();
 
         return toResponse(passengerRepository.save(passenger));
     }
@@ -74,7 +74,7 @@ public class PassengerService {
         passenger.setFirstName(request.firstName().trim());
         passenger.setLastName(request.lastName().trim());
         passenger.setEmail(normalizedEmail);
-        passenger.setPhoneNumber(request.phoneNumber().trim());
+        passenger.setPhoneNumber(normalizePhoneNumber(request.phoneNumber().trim()));
 
         return toResponse(passenger);
     }
@@ -85,6 +85,9 @@ public class PassengerService {
 
     private Passenger findPassengerOrThrow(Long id){
         return passengerRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Nie znaleziono pasazera o ID: " + id));
+    }
+    private String normalizePhoneNumber(String phoneNumber) {
+        return phoneNumber.trim().replaceAll("[\\s\\-()]", "");
     }
     private PassengerDto.Response toResponse(Passenger passenger){
         return new PassengerDto.Response(

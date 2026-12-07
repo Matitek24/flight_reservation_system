@@ -38,7 +38,7 @@ public final class ReservationDto {
 
     public record UpdateSeatRequest(
             @NotBlank(message = "Numer miejsca jest wymagany")
-            @Pattern(regexp = "^[1-9][0-9]?[A-I]$", message = "Niepoprawny format miejsca (np. 12A)")
+            @Pattern(regexp = "^[1-9][0-9]?[A-Ia-i]$", message = "Niepoprawny format miejsca (np. 12A)")
             String seatNumber
     ) {}
 

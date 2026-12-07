@@ -49,7 +49,7 @@ public class PassengerServiceTest {
         assertThat(response.firstName()).isEqualTo("Jan");
         assertThat(response.lastName()).isEqualTo("Kowalski");
         assertThat(response.email()).isEqualTo("jan.kowalski@example.com");
-        assertThat(response.phoneNumber()).isEqualTo("+48 500 600 700");
+        assertThat(response.phoneNumber()).isEqualTo("+48500600700");
         verify(passengerRepository).save(any(Passenger.class));
     }
 
@@ -69,7 +69,7 @@ public class PassengerServiceTest {
 
     @Test
     void updatePassenger_shouldNotCheckEmailUniqueness_whenEmailUnchanged() {
-        Passenger existing = new Passenger("Jan", "Kowalski", "jan@example.com", "+48111111111");
+        Passenger existing = samplePassenger();
         PassengerDto.Request request = new PassengerDto.Request(
                 "Jan", "Kowalski", "  JAN@example.com  ", "+48999999999"
         );
@@ -85,7 +85,7 @@ public class PassengerServiceTest {
 
     @Test
     void updatePassenger_shouldUpdateEmail_whenNewEmailIsAvailable() {
-        Passenger existing = new Passenger("Jan", "Kowalski", "jan@example.com", "+48111111111");
+        Passenger existing = samplePassenger();
         PassengerDto.Request request = new PassengerDto.Request(
                 "Jan", "Nowak", "  Nowy@Example.com  ", "+48999999999"
         );
@@ -103,7 +103,7 @@ public class PassengerServiceTest {
 
     @Test
     void updatePassenger_shouldThrowConflictException_whenNewEmailIsUnavailable() {
-        Passenger existing = new Passenger("Jan", "Kowalski", "jan@example.com", "+48111111111");
+        Passenger existing =samplePassenger();
         PassengerDto.Request request = new PassengerDto.Request(
                 "Jan", "Nowak", "  Nowy@Example.com  ", "+48999999999"
         );
@@ -119,7 +119,7 @@ public class PassengerServiceTest {
 
     @Test
     void deletePassenger_shouldDeletePassenger_whenNoReservationsExist() {
-        Passenger existing = new Passenger("Jan", "Kowalski", "jan@example.com", "+48111111111");
+        Passenger existing = samplePassenger();
         when(passengerRepository.findById(1L)).thenReturn(Optional.of(existing));
         when(reservationRepository.existsByPassengerId(1L)).thenReturn(false);
 
@@ -131,7 +131,7 @@ public class PassengerServiceTest {
     @Test
     void deletePassenger_shouldThrowConflictException_whenPassengerHasReservations() {
 
-        Passenger existing = new Passenger("Jan", "Kowalski", "jan@example.com", "+48111111111");
+        Passenger existing =samplePassenger();
         when(passengerRepository.findById(1L)).thenReturn(Optional.of(existing));
         when(reservationRepository.existsByPassengerId(1L)).thenReturn(true);
 
@@ -147,5 +147,13 @@ public class PassengerServiceTest {
 
         assertThatThrownBy(() -> passengerService.getPassengerById(99L))
                 .isInstanceOf(ResourceNotFoundException.class);
+    }
+    private Passenger samplePassenger(){
+        return Passenger.builder()
+                .firstName("Jan")
+                .lastName("Kowalski")
+                .email("jan@example.com")
+                .phoneNumber("+48111111111")
+                .build();
     }
 }

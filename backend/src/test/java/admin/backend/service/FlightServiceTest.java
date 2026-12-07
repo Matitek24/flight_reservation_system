@@ -107,16 +107,7 @@ class FlightServiceTest {
     @Test
     void updateFlight_shouldUpdateFieldsAndNormalizeFlightNumber() {
 
-        Flight existingFlight = new Flight(
-                "LO100",
-                Airport.WAW,
-                Airport.MUC,
-                LocalDateTime.now().plusDays(10),
-                95,
-                TripType.ONE_WAY,
-                20,
-                6
-        );
+        Flight flight = sampleFlight();
 
         LocalDateTime newDeparture = LocalDateTime.now().plusDays(10);
         FlightDto.Request updateRequest = new FlightDto.Request(
@@ -130,7 +121,7 @@ class FlightServiceTest {
                 4
         );
 
-        when(flightRepository.findById(1L)).thenReturn(Optional.of(existingFlight));
+        when(flightRepository.findById(1L)).thenReturn(Optional.of(flight));
 
         FlightDto.Response response = flightService.updateFlight(1L, updateRequest);
 
@@ -167,16 +158,7 @@ class FlightServiceTest {
 
     @Test
     void deleteFlight_shouldDeleteFlight_whenNoReservationsExist() {
-        Flight flight = new Flight(
-                "LO100",
-                Airport.WAW,
-                Airport.MUC,
-                LocalDateTime.now().plusDays(5),
-                95,
-                TripType.ONE_WAY,
-                20,
-                6
-        );
+        Flight flight = sampleFlight();
 
         when(flightRepository.findById(1L)).thenReturn(Optional.of(flight));
         when(reservationRepository.existsByFlightId(1L)).thenReturn(false);
@@ -189,16 +171,7 @@ class FlightServiceTest {
 
     @Test
     void deleteFlight_shouldThrowConflictException_whenFlightHasReservations() {
-        Flight flight = new Flight(
-                "LO100",
-                Airport.WAW,
-                Airport.MUC,
-                LocalDateTime.now().plusDays(5),
-                95,
-                TripType.ONE_WAY,
-                20,
-                6
-        );
+        Flight flight = sampleFlight();
 
         when(flightRepository.findById(1L)).thenReturn(Optional.of(flight));
         when(reservationRepository.existsByFlightId(1L)).thenReturn(true);
@@ -212,16 +185,7 @@ class FlightServiceTest {
 
     @Test
     void getOccupiedSeats_shouldReturnConfirmedSeats_whenFlightExists() {
-        Flight flight = new Flight(
-                "LO100",
-                Airport.WAW,
-                Airport.MUC,
-                LocalDateTime.now().plusDays(5),
-                95,
-                TripType.ONE_WAY,
-                20,
-                6
-        );
+        Flight flight = sampleFlight();
 
         when(flightRepository.findById(1L)).thenReturn(Optional.of(flight));
         when(reservationRepository.findSeatNumbersByFlightIdAndStatus(1L, ReservationStatus.CONFIRMED))
@@ -241,5 +205,18 @@ class FlightServiceTest {
                 .isInstanceOf(ResourceNotFoundException.class);
 
         verify(reservationRepository, never()).findSeatNumbersByFlightIdAndStatus(any(), any());
+    }
+
+    private Flight sampleFlight() {
+        return Flight.builder()
+                .flightNumber("LO100")
+                .origin(Airport.WAW)
+                .destination(Airport.MUC)
+                .departureTime(LocalDateTime.now().plusDays(10))
+                .durationMinutes(95)
+                .tripType(TripType.ONE_WAY)
+                .rowsCount(20)
+                .seatsPerRow(6)
+                .build();
     }
 }

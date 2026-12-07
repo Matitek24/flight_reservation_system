@@ -14,20 +14,10 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class Flight {
 
-    public Flight(String flightNumber, Airport origin, Airport destination,
-                  LocalDateTime departureTime, Integer durationMinutes,
-                  TripType tripType, Integer rowsCount, Integer seatsPerRow) {
-        this.flightNumber = flightNumber;
-        this.origin = origin;
-        this.destination = destination;
-        this.departureTime = departureTime;
-        this.durationMinutes = durationMinutes;
-        this.tripType = tripType;
-        this.rowsCount = rowsCount;
-        this.seatsPerRow = seatsPerRow;
-    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

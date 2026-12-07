@@ -52,16 +52,16 @@ public class FlightService {
     public FlightDto.Response createFlight(FlightDto.Request request){
         validateRoute(request.origin(), request.destination());
         validateDepartureTime(request.departureTime());
-        Flight flight = new Flight(
-                request.flightNumber().trim().toUpperCase(),
-                request.origin(),
-                request.destination(),
-                request.departureTime(),
-                request.durationMinutes(),
-                request.tripType(),
-                request.rowsCount(),
-                request.seatsPerRow()
-        );
+        Flight flight = Flight.builder()
+                .flightNumber(request.flightNumber().trim().toUpperCase())
+                .origin(request.origin())
+                .destination(request.destination())
+                .departureTime(request.departureTime())
+                .durationMinutes(request.durationMinutes())
+                .tripType(request.tripType())
+                .rowsCount(request.rowsCount())
+                .seatsPerRow(request.seatsPerRow())
+                .build();
 
         Flight saved = flightRepository.save(flight);
         return toResponse(saved);
