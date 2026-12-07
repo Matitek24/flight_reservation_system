@@ -13,7 +13,7 @@ import java.util.List;
 @RequestMapping("/api/flights")
 public class FlightController {
 
-    private FlightService flightService;
+    private final FlightService flightService;
 
     public FlightController(FlightService fS){
         this.flightService = fS;

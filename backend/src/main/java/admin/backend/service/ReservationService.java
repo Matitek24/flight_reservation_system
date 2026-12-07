@@ -41,8 +41,8 @@ public class ReservationService {
     @Transactional(readOnly = true)
     public List<ReservationDto.Response> getReservationsByPassengerEmail(String email) {
         String normalizedEmail = email.trim().toLowerCase();
-        
-        passengerRepository.findByEmail(email).orElseThrow(() -> new ResourceNotFoundException("Nie ma osoby o takim mailu w bazie danych"));
+
+        passengerRepository.findByEmail(normalizedEmail).orElseThrow(() -> new ResourceNotFoundException("Nie ma osoby o takim mailu w bazie danych"));
 
         return reservationRepository.findAllByPassengerEmail(normalizedEmail).stream()
                 .map(this::toResponse)
@@ -128,6 +128,13 @@ public class ReservationService {
         reservation.setStatus(ReservationStatus.CANCELLED);
         return toResponse(reservation);
     }
+
+    @Transactional
+    public void deleteReservation(Long id) {
+        Reservation reservation = findReservationOrThrow(id);
+        reservationRepository.delete(reservation);
+    }
+
     // helper method
 
     private Reservation findReservationOrThrow(Long id) {

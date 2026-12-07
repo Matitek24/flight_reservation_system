@@ -4,7 +4,6 @@ import admin.backend.dto.ReservationDto;
 import admin.backend.service.ReservationService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -53,5 +52,11 @@ public class ReservationController {
     @PatchMapping("/{id}/cancel")
     public ReservationDto.Response cancelReservation(@PathVariable Long id) {
         return reservationService.cancelReservation(id);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteReservation(@PathVariable Long id) {
+        reservationService.deleteReservation(id);
     }
 }

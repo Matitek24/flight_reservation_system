@@ -22,7 +22,7 @@ public class PassengerController {
     }
 
     @GetMapping
-    public List<PassengerDto.Response> getAllFlights(){
+    public List<PassengerDto.Response> getAllPassenger(){
         return passengerService.getAllPassengers();
     }
 
