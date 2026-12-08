@@ -1,0 +1,106 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h4 fw-bold mb-1 text-dark">Wszystkie rezerwacje</h1>
+      <p class="text-muted small mb-0">Podgląd, zmiana miejsc, anulowanie oraz trwałe usuwanie rezerwacji.</p>
+    </div>
+    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="loadReservations()">
+      Odśwież
+    </button>
+  </div>
+  
+  @if (success()) {
+    <div class="alert alert-success py-2 small">{{ success() }}</div>
+  }
+  @if (error()) {
+    <div class="alert alert-danger py-2 small">{{ error() }}</div>
+  }
+  
+  <div class="card overflow-hidden">
+    @if (loading()) {
+      <div class="p-4 text-center text-muted small">Ładowanie rezerwacji...</div>
+    } @else if (reservations().length === 0) {
+      <div class="p-4 text-center text-muted small">Brak rezerwacji w systemie.</div>
+    } @else {
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Numer</th>
+              <th>Lot / Trasa</th>
+              <th>Pasażer</th>
+              <th>Miejsce</th>
+              <th>Status</th>
+              <th class="text-end">Akcje</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (res of reservations(); track res.id) {
+              <tr>
+                <td>
+                  <div class="fw-semibold text-dark small">{{ res.reservationNumber }}</div>
+                  <div class="text-muted" style="font-size: 0.75rem;">
+                    {{ res.createdAt | date:'dd.MM.yyyy HH:mm' }}
+                  </div>
+                </td>
+                <td>
+                  <div class="fw-semibold text-dark small">
+                    {{ res.flightNumber }} ({{ res.origin }} → {{ res.destination }})
+                  </div>
+                  <div class="text-muted" style="font-size: 0.75rem;">
+                    Wylot: {{ res.departureTime | date:'dd.MM.yyyy HH:mm' }}
+                  </div>
+                </td>
+                <td>
+                  <div class="small fw-semibold text-dark">{{ res.passengerFullName }}</div>
+                  <div class="text-muted" style="font-size: 0.75rem;">{{ res.passengerEmail }}</div>
+                </td>
+                <td>
+                  @if (editingSeatId() === res.id) {
+                    <div class="input-group input-group-sm" style="max-width: 150px;">
+                      <input type="text" class="form-control" [(ngModel)]="newSeat" placeholder="12A" />
+                      <button type="button" class="btn btn-primary" (click)="saveSeat(res.id)">OK</button>
+                      <button type="button" class="btn btn-outline-secondary" (click)="editingSeatId.set(null)">✕</button>
+                    </div>
+                  } @else {
+                    <span class="seat-badge">{{ res.seatNumber }}</span>
+                  }
+                </td>
+                <td>
+                  @if (res.status === 'CONFIRMED') {
+                    <span class="badge text-bg-success">Potwierdzona</span>
+                  } @else {
+                    <span class="badge text-bg-danger">Anulowana</span>
+                  }
+                  @if (res.departed) {
+                    <span class="badge text-bg-secondary ms-1">Zakończony</span>
+                  }
+                </td>
+                <td class="text-end text-nowrap">
+                  @if (res.status === 'CONFIRMED' && !res.departed) {
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-primary me-1"
+                      (click)="startSeatEdit(res)">
+                      Miejsce
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-warning me-1"
+                      (click)="cancel(res)">
+                      Anuluj
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-danger"
+                    (click)="delete(res)">
+                    Usuń
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>

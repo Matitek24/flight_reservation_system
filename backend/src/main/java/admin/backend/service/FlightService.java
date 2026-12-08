@@ -10,6 +10,7 @@ import admin.backend.model.Flight;
 import admin.backend.model.ReservationStatus;
 import admin.backend.repository.FlightRepository;
 import admin.backend.repository.ReservationRepository;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,7 +30,8 @@ public class FlightService {
 
     @Transactional(readOnly = true)
     public List<FlightDto.Response> getAllFlights(){
-        return flightRepository.findAll().stream()
+        return // w getAllFlights():
+                flightRepository.findAll(Sort.by(Sort.Direction.ASC, "departureTime")).stream()
                 .map(this::toResponse)
                 .toList();
     }

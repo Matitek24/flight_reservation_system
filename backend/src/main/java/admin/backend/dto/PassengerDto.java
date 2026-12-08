@@ -2,6 +2,7 @@ package admin.backend.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public final class PassengerDto {
@@ -24,7 +25,10 @@ public final class PassengerDto {
             String email,
 
             @NotBlank(message = "Numer telefonu jest wymagany")
-            @Size(max = 30)
+            @Pattern(
+                    regexp = "^\\+?[0-9][0-9\\s-]{7,18}[0-9]$",
+                    message = "Niepoprawny format numeru telefonu (np. +48 123 456 789)"
+            )
             String phoneNumber
     ) {}
 

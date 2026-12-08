@@ -31,8 +31,11 @@ public final class ReservationDto {
             @Size(max = 255)
             String email,
 
-            @NotBlank(message = "Telefon pasazera jest wymagany")
-            @Size(max = 30)
+            @NotBlank(message = "Numer telefonu jest wymagany")
+            @Pattern(
+                    regexp = "^\\+?[0-9][0-9\\s-]{7,18}[0-9]$",
+                    message = "Niepoprawny format numeru telefonu (np. +48 123 456 789)"
+            )
             String phoneNumber
     ) {}
 

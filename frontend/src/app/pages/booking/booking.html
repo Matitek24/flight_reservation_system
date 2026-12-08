@@ -1,0 +1,191 @@
+<div class="mb-3">
+    <a routerLink="/flights" class="text-decoration-none small text-muted">← Wróć do listy lotów</a>
+  </div>
+  
+  @if (loading()) {
+    <div class="text-center py-5 text-muted">
+      <div class="spinner-border spinner-border-sm me-2"></div>
+      Ładowanie mapy miejsc
+    </div>
+  } @else if (confirmed(); as res) {
+    <div class="card mx-auto overflow-hidden" style="max-width: 520px;">
+      <div class="p-4 text-white text-center" style="background: var(--app-navy);">
+        <div class="small text-uppercase" style="color: var(--app-navy-muted); letter-spacing: 1px;">
+          Rezerwacja potwierdzona
+        </div>
+        <h2 class="h4 fw-bold mt-1 mb-0">Lot {{ res.flightNumber }}</h2>
+      </div>
+      <div class="p-4">
+        <p class="text-muted small mb-3">
+          Potwierdzenie zostało wysłane na adres <strong>{{ res.passengerEmail }}</strong>.
+        </p>
+        <div class="d-flex justify-content-between py-2 border-bottom small">
+          <span class="text-muted">Numer rezerwacji</span>
+          <strong class="text-dark">{{ res.reservationNumber }}</strong>
+        </div>
+        <div class="d-flex justify-content-between py-2 border-bottom small">
+          <span class="text-muted">Pasażer</span>
+          <strong class="text-dark">{{ res.passengerFullName }}</strong>
+        </div>
+        <div class="d-flex justify-content-between py-2 border-bottom small">
+          <span class="text-muted">Data wylotu</span>
+          <strong class="text-dark">{{ res.departureTime | date:'dd.MM.yyyy HH:mm' }}</strong>
+        </div>
+        <div class="d-flex justify-content-between align-items-center py-2 small">
+          <span class="text-muted">Wybrane miejsce</span>
+          <span class="seat-badge">{{ res.seatNumber }}</span>
+        </div>
+  
+        <div class="d-flex gap-2 mt-4">
+          <a routerLink="/flights" class="btn btn-outline-secondary w-100">Inne loty</a>
+
+        </div>
+      </div>
+    </div>
+  } @else if (flight(); as f) {
+    <div class="card p-3 mb-4 d-flex flex-md-row justify-content-between align-items-md-center gap-2">
+      <div class="d-flex align-items-center gap-3">
+        <span class="seat-badge">{{ f.flightNumber }}</span>
+        <div>
+          <div class="fw-bold text-dark">{{ f.origin.code }} ({{ f.origin.city }}) → {{ f.destination.code }} ({{ f.destination.city }})</div>
+          <div class="small text-muted">Wylot: {{ f.departureTime | date:'dd.MM.yyyy HH:mm' }}</div>
+        </div>
+      </div>
+      <div class="small text-muted">
+        Wybrane miejsce:
+        @if (selectedSeat()) {
+          <span class="seat-badge ms-1">{{ selectedSeat() }}</span>
+        } @else {
+          <strong class="text-dark ms-1">brak</strong>
+        }
+      </div>
+    </div>
+  
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="card p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h6 fw-bold mb-0 text-dark">Wybierz miejsce</h2>
+            <div class="d-flex gap-3 small text-muted">
+              <span><span class="legend-dot free"></span> Wolne</span>
+              <span><span class="legend-dot selected"></span> Wybrane</span>
+              <span><span class="legend-dot occupied"></span> Zajęte</span>
+            </div>
+          </div>
+  
+          <div class="seat-map">
+            @for (row of rows; track row) {
+              <div class="seat-row">
+                <span class="row-num">{{ row }}</span>
+                @for (letter of seatLetters; track letter; let i = $index) {
+                  @let code = row + letter;
+                  <button
+                    type="button"
+                    class="seat-btn"
+                    [class.occupied]="isOccupied(code)"
+                    [class.selected]="selectedSeat() === code"
+                    [class.aisle-after]="seatLetters.length >= 4 && i === (seatLetters.length / 2) - 1"
+                    [disabled]="isOccupied(code)"
+                    (click)="selectSeat(code)">
+                    {{ code }}
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+  
+      <div class="col-lg-5">
+        <div class="card p-4">
+          <h2 class="h6 fw-bold mb-3 text-dark">Dane pasażera</h2>
+  
+          @if (error()) {
+            <div class="alert alert-danger py-2 small">{{ error() }}</div>
+          }
+  
+          <form #fForm="ngForm" (ngSubmit)="submit(fForm)" novalidate>
+            <div class="mb-3">
+              <label class="form-label small text-muted mb-1">Imię</label>
+              <input
+                type="text"
+                class="form-control"
+                name="firstName"
+                #firstNameCtrl="ngModel"
+                [(ngModel)]="firstName"
+                [class.is-invalid]="firstNameCtrl.invalid && (firstNameCtrl.touched || fForm.submitted)"
+                required />
+              <div class="invalid-feedback">Podaj imię pasażera.</div>
+            </div>
+          
+            <div class="mb-3">
+              <label class="form-label small text-muted mb-1">Nazwisko</label>
+              <input
+                type="text"
+                class="form-control"
+                name="lastName"
+                #lastNameCtrl="ngModel"
+                [(ngModel)]="lastName"
+                [class.is-invalid]="lastNameCtrl.invalid && (lastNameCtrl.touched || fForm.submitted)"
+                required />
+              <div class="invalid-feedback">Podaj nazwisko pasażera.</div>
+            </div>
+          
+            <div class="mb-3">
+              <label class="form-label small text-muted mb-1">Email (na ten adres wyślemy bilet)</label>
+              <input
+                type="email"
+                class="form-control"
+                name="email"
+                #emailCtrl="ngModel"
+                [(ngModel)]="email"
+                [class.is-invalid]="emailCtrl.invalid && (emailCtrl.touched || fForm.submitted)"
+                required
+                email />
+              <div class="invalid-feedback">
+                @if (emailCtrl.errors?.['required']) {
+                  Podaj adres email.
+                } @else if (emailCtrl.errors?.['email']) {
+                  Niepoprawny format adresu email (np. jan&#64;example.com).
+                }
+              </div>
+            </div>
+          
+            <div class="mb-4">
+              <label class="form-label small text-muted mb-1">Numer telefonu</label>
+              <input
+                type="tel"
+                class="form-control"
+                name="phoneNumber"
+                #phoneCtrl="ngModel"
+                [(ngModel)]="phoneNumber"
+                [class.is-invalid]="phoneCtrl.invalid && (phoneCtrl.touched || fForm.submitted)"
+                required
+                pattern="^\+?[0-9][0-9\s\-]{7,18}[0-9]$"
+                placeholder="+48 123 456 789" />
+              <div class="invalid-feedback">
+                @if (phoneCtrl.errors?.['required']) {
+                  Podaj numer telefonu.
+                } @else if (phoneCtrl.errors?.['pattern']) {
+                  Niepoprawny numer (9–20 znaków, np. +48 123 456 789).
+                }
+              </div>
+            </div>
+          
+            <button
+              type="submit"
+              class="btn btn-primary w-100"
+              [disabled]="submitting() || !selectedSeat()">
+              @if (submitting()) {
+                Rezerwuję...
+              } @else if (selectedSeat()) {
+                Zarezerwuj miejsce {{ selectedSeat() }}
+              } @else {
+                Najpierw wybierz miejsce
+              }
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  }

@@ -1,0 +1,98 @@
+<div class="mb-4">
+    <h1 class="h4 fw-bold mb-1 text-dark">Moje rezerwacje</h1>
+    <p class="text-muted small mb-0">Wpisz adres email lub numer rezerwacji (np. RES-12345678), aby zarządzać biletem.</p>
+  </div>
+
+  <form class="card p-3 mb-4" (ngSubmit)="search()">
+    <div class="input-group">
+      <input
+        type="text"
+        class="form-control"
+        name="query"
+        [(ngModel)]="query"
+        placeholder="jan@example.com lub RES-12345678"
+        required />
+      <button type="submit" class="btn btn-primary px-4" [disabled]="loading()">
+        {{ loading() ? 'Szukam...' : 'Szukaj' }}
+      </button>
+    </div>
+  </form>
+  
+  @if (success()) {
+    <div class="alert alert-success py-2 small">{{ success() }}</div>
+  }
+  
+  @if (error()) {
+    <div class="alert alert-danger py-2 small">{{ error() }}</div>
+  }
+  
+  @if (searched() && reservations().length === 0 && !error()) {
+    <div class="card p-4 text-center text-muted small">
+      Brak rezerwacji spełniających kryteria wyszukiwania.
+    </div>
+  }
+  
+
+  <div class="d-flex flex-column gap-3">
+    @for (res of reservations(); track res.id) {
+      <div class="card p-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom pb-2 mb-3">
+          <div class="d-flex align-items-center gap-2">
+            <strong class="text-dark">{{ res.reservationNumber }}</strong>
+            <span class="badge text-bg-light border text-secondary">Lot {{ res.flightNumber }}</span>
+            @if (res.status === 'CONFIRMED') {
+              <span class="badge text-bg-success">Potwierdzona</span>
+            } @else {
+              <span class="badge text-bg-danger">Anulowana</span>
+            }
+            @if (res.departed) {
+              <span class="badge text-bg-secondary">Zakończony</span>
+            }
+          </div>
+          <span class="small text-muted">Wylot: <strong class="text-dark">{{ res.departureTime | date:'dd.MM.yyyy HH:mm' }}</strong></span>
+        </div>
+  
+        <div class="row align-items-center g-3">
+          <div class="col-md-5">
+            <div class="fw-semibold text-dark">{{ res.origin }} → {{ res.destination }}</div>
+            <div class="small text-muted">{{ res.passengerFullName }} ({{ res.passengerEmail }})</div>
+          </div>
+  
+          <div class="col-md-3">
+            @if (editingId() === res.id) {
+              <div class="input-group input-group-sm">
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="newSeat"
+                  name="seat-{{ res.id }}"
+                  placeholder="np. 12A" />
+                <button type="button" class="btn btn-primary" (click)="saveSeat(res.id)">Zapisz</button>
+                <button type="button" class="btn btn-outline-secondary" (click)="editingId.set(null)">✕</button>
+              </div>
+            } @else {
+              <span class="small text-muted me-2">Miejsce:</span>
+              <span class="seat-badge">{{ res.seatNumber }}</span>
+            }
+          </div>
+  
+          <div class="col-md-4 text-md-end">
+            @if (res.status === 'CONFIRMED' && !res.departed) {
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-primary me-2"
+                (click)="startSeatEdit(res)">
+                Zmień miejsce
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-danger"
+                (click)="cancelReservation(res)">
+                Anuluj
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </div>

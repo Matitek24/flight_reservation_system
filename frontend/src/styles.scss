@@ -1,1 +1,159 @@
 /* You can add global styles to this file, and also import other style files */
+:root {
+    /* Twoja paleta z maila */
+    --app-navy: #0f172a;
+    --app-navy-muted: #94a3b8;
+    --app-bg: #f4f5f7;
+    --app-surface: #ffffff;
+    --app-border: #e5e7eb;
+    --app-divider: #cbd5e1;
+    --app-text: #334155;
+    --app-text-muted: #64748b;
+    --app-accent: #153079;
+    --app-accent-soft: #eff6ff;
+  
+    /* Nadpisanie domyślnych zmiennych Bootstrapa */
+    --bs-body-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    --bs-body-bg: var(--app-bg);
+    --bs-body-color: var(--app-text);
+    --bs-primary: var(--app-accent);
+    --bs-primary-rgb: 29, 78, 216;
+    --bs-border-color: var(--app-border);
+  }
+  
+  /* Spójne, stonowane przyciski pasujące do palety Slate/Navy */
+.btn {
+    border-radius: 7px;
+    font-weight: 500;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  
+  .btn-outline-primary {
+    --bs-btn-color: #1d4ed8;
+    --bs-btn-bg: #ffffff;
+    --bs-btn-border-color: #bfdbfe;
+    --bs-btn-hover-color: #1e40af;
+    --bs-btn-hover-bg: #eff6ff;
+    --bs-btn-hover-border-color: #93c5fd;
+    --bs-btn-active-color: #1e40af;
+    --bs-btn-active-bg: #dbeafe;
+    --bs-btn-active-border-color: #93c5fd;
+  }
+  
+  .btn-outline-secondary {
+    --bs-btn-color: #475569;
+    --bs-btn-bg: #ffffff;
+    --bs-btn-border-color: #cbd5e1;
+    --bs-btn-hover-color: #0f172a;
+    --bs-btn-hover-bg: #f1f5f9;
+    --bs-btn-hover-border-color: #94a3b8;
+    --bs-btn-active-color: #0f172a;
+    --bs-btn-active-bg: #e2e8f0;
+    --bs-btn-active-border-color: #94a3b8;
+  }
+  
+  /* Zamiast jaskrawego żółtego — czytelny, spokojny bursztyn (Anuluj) */
+  .btn-outline-warning {
+    --bs-btn-color: #b45309;
+    --bs-btn-bg: #ffffff;
+    --bs-btn-border-color: #fde68a;
+    --bs-btn-hover-color: #92400e;
+    --bs-btn-hover-bg: #fffbeb;
+    --bs-btn-hover-border-color: #fcd34d;
+    --bs-btn-active-color: #92400e;
+    --bs-btn-active-bg: #fef3c7;
+    --bs-btn-active-border-color: #fcd34d;
+  }
+  
+  /* Zamiast ostrego czerwonego — przygaszony karmazyn (Usuń) */
+  .btn-outline-danger {
+    --bs-btn-color: #b91c1c;
+    --bs-btn-bg: #ffffff;
+    --bs-btn-border-color: #fecaca;
+    --bs-btn-hover-color: #991b1b;
+    --bs-btn-hover-bg: #fef2f2;
+    --bs-btn-hover-border-color: #fca5a5;
+    --bs-btn-active-color: #991b1b;
+    --bs-btn-active-bg: #fee2e2;
+    --bs-btn-active-border-color: #fca5a5;
+  }
+  
+  /* Miękkie badge statusów spójne z .seat-badge */
+  .badge.text-bg-success {
+    background-color: #dcfce7 !important;
+    color: #166534 !important;
+    padding:8px;
+    font-weight: 600;
+  }
+  
+  .badge.text-bg-danger {
+    background-color: #fee2e2 !important;
+    color: #991b1b !important;
+    padding:8px;
+    font-weight: 600;
+  }
+  
+  .badge.text-bg-secondary {
+    background-color: #f1f5f9 !important;
+    color: #475569 !important;
+    padding:8px;
+    font-weight: 600;
+  }
+  .badge.text-bg-light {
+    background-color: #ecf6ff !important;
+    color: #475569 !important;
+    padding:8px;
+    font-weight: 600;
+  }
+  body {
+    margin: 0;
+    background-color: var(--app-bg);
+    color: var(--app-text);
+    -webkit-font-smoothing: antialiased;
+  }
+  
+  /* Czyste karty w stylu Twojego biletu */
+  .card {
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: 10px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  
+  /* Główny przycisk spójny z akcentem */
+  .btn-primary {
+    background-color: var(--app-accent);
+    border-color: var(--app-accent);
+  
+    &:hover {
+      background-color: #1e40af;
+      border-color: #1e40af;
+    }
+  }
+  
+  /* Badge miejsca (1:1 jak w mailu) */
+  .seat-badge {
+    display: inline-block;
+    background: var(--app-accent-soft);
+    color: var(--app-accent);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+  
+  /* Czyste tabele w panelu admina */
+  .table {
+    th {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--app-text-muted);
+      font-weight: 600;
+      border-bottom-color: var(--app-divider);
+    }
+  
+    td {
+      vertical-align: middle;
+    }
+  }

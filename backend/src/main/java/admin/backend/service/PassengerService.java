@@ -6,6 +6,7 @@ import admin.backend.exception.ResourceNotFoundException;
 import admin.backend.model.Passenger;
 import admin.backend.repository.PassengerRepository;
 import admin.backend.repository.ReservationRepository;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,7 +24,8 @@ public class PassengerService {
 
     @Transactional(readOnly = true)
     public List<PassengerDto.Response> getAllPassengers(){
-        return passengerRepository.findAll().stream()
+        return passengerRepository.findAll(Sort.by(Sort.Direction.ASC, "id"))
+                .stream()
                 .map(this::toResponse)
                 .toList();
     }

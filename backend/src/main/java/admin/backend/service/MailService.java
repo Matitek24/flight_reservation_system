@@ -48,7 +48,7 @@ public class MailService {
         String plainText = buildPlainText(event);
 
         if (!mailEnabled || mailSender == null) {
-            log.info("[MAIL MOCK] Do: {} | Temat: {}\n\n{}", event.toEmail(), subject, plainText);
+            log.info("[MAIL] Do: {} | Temat: {}\n\n{}", event.toEmail(), subject, plainText);
             return;
         }
 

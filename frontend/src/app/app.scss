@@ -1,0 +1,52 @@
+.app-navbar {
+    background-color: var(--app-navy);
+    padding: 0.75rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  
+  .brand-tag {
+    background: var(--app-accent);
+    color: #ffffff;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    padding: 3px 7px;
+    border-radius: 5px;
+  }
+  
+  .nav-link {
+    color: var(--app-navy-muted);
+    font-size: 0.92rem;
+    font-weight: 500;
+  
+    &:hover,
+    &.active {
+      color: #ffffff;
+    }
+  }
+  
+  .role-switch {
+    display: inline-flex;
+    background: rgba(255, 255, 255, 0.08);
+    padding: 3px;
+    border-radius: 8px;
+    gap: 2px;
+  }
+  
+  .role-btn {
+    color: var(--app-navy-muted);
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 6px;
+    transition: background-color 0.15s, color 0.15s;
+  
+    &:hover {
+      color: #ffffff;
+    }
+  
+    &.active {
+      background: #ffffff;
+      color: var(--app-navy);
+    }
+  }

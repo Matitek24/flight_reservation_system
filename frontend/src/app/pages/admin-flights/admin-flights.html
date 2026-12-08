@@ -1,0 +1,141 @@
+<div class="mb-4">
+    <h1 class="h4 fw-bold mb-1 text-dark">Zarządzanie lotami</h1>
+    <p class="text-muted small mb-0">Dodawaj nowe połączenia, edytuj parametry lub usuwaj loty.</p>
+  </div>
+  
+  @if (success()) {
+    <div class="alert alert-success py-2 small">{{ success() }}</div>
+  }
+  @if (error()) {
+    <div class="alert alert-danger py-2 small">{{ error() }}</div>
+  }
+  
+  <div class="card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="h6 fw-bold mb-0 text-dark">
+        {{ editingId() ? 'Edytuj lot #' + editingId() : 'Dodaj nowy lot' }}
+      </h2>
+      @if (editingId()) {
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="resetForm()">
+          Anuluj edycję
+        </button>
+      }
+    </div>
+  
+    <form #f="ngForm" (ngSubmit)="submit()">
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label small text-muted mb-1">Numer lotu</label>
+          <input type="text" class="form-control form-control-sm" name="flightNumber"
+                 [(ngModel)]="form.flightNumber" required placeholder="np. LO123" />
+        </div>
+  
+        <div class="col-md-2">
+            <label class="form-label small text-muted mb-1">Wylot</label>
+            <select class="form-select form-select-sm" name="origin" [(ngModel)]="form.origin" required>
+              @for (a of airports; track a.code) {
+                <option [value]="a.code">{{ a.label }}</option>
+              }
+            </select>
+          </div>
+          
+          <div class="col-md-2">
+            <label class="form-label small text-muted mb-1">Przylot</label>
+            <select class="form-select form-select-sm" name="destination" [(ngModel)]="form.destination" required>
+              @for (a of airports; track a.code) {
+                <option [value]="a.code" [disabled]="a.code === form.origin">{{ a.label }}</option>
+              }
+            </select>
+          </div>
+  
+        <div class="col-md-3">
+          <label class="form-label small text-muted mb-1">Data i godzina wylotu</label>
+          <input type="datetime-local" class="form-control form-control-sm" name="departureTime"
+                 [(ngModel)]="form.departureTime" required />
+        </div>
+  
+        <div class="col-md-2">
+          <label class="form-label small text-muted mb-1">Czas (min)</label>
+          <input type="number" class="form-control form-control-sm" name="durationMinutes"
+                 [(ngModel)]="form.durationMinutes" required min="1" />
+        </div>
+  
+        <div class="col-md-3">
+          <label class="form-label small text-muted mb-1">Typ lotu</label>
+          <select class="form-select form-select-sm" name="tripType" [(ngModel)]="form.tripType" required>
+            <option value="ONE_WAY">W jedną stronę</option>
+            <option value="ROUND_TRIP">W obie strony</option>
+          </select>
+        </div>
+  
+        <div class="col-md-2">
+          <label class="form-label small text-muted mb-1">Rzędy (1–100)</label>
+          <input type="number" class="form-control form-control-sm" name="rowsCount"
+                 [(ngModel)]="form.rowsCount" required min="1" max="100" />
+        </div>
+  
+        <div class="col-md-2">
+          <label class="form-label small text-muted mb-1">Miejsca/rząd (1–9)</label>
+          <input type="number" class="form-control form-control-sm" name="seatsPerRow"
+                 [(ngModel)]="form.seatsPerRow" required min="1" max="9" />
+        </div>
+  
+        <div class="col-md-5 d-flex align-items-end justify-content-end">
+          <button type="submit" class="btn btn-primary btn-sm px-4" [disabled]="saving() || f.invalid">
+            {{ saving() ? 'Zapisuję...' : (editingId() ? 'Zapisz zmiany' : 'Dodaj lot') }}
+          </button>
+        </div>
+      </div>
+  
+
+    </form>
+  </div>
+  
+  <!-- Tabela lotów -->
+  <div class="card overflow-hidden">
+    @if (loading()) {
+      <div class="p-4 text-center text-muted small">Ładowanie lotów...</div>
+    } @else if (flights().length === 0) {
+      <div class="p-4 text-center text-muted small">Brak lotów w bazie.</div>
+    } @else {
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Nr lotu</th>
+              <th>Trasa</th>
+              <th>Wylot</th>
+              <th>Czas</th>
+              <th>Typ</th>
+              <th>Układ</th>
+              <th class="text-end">Akcje</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (flight of flights(); track flight.id) {
+              <tr>
+                <td><span class="seat-badge">{{ flight.flightNumber }}</span></td>
+                <td class="fw-semibold text-dark">
+                  {{ flight.origin.code }} → {{ flight.destination.code }}
+                </td>
+                <td class="small">{{ flight.departureTime | date:'dd.MM.yyyy HH:mm' }}</td>
+                <td class="small">{{ flight.durationMinutes }} min</td>
+                <td class="small text-muted">
+                  {{ flight.tripType === 'ROUND_TRIP' ? 'W obie strony' : 'W jedną stronę' }}
+                </td>
+                <td class="small">{{ flight.rowsCount }} × {{ flight.seatsPerRow }}</td>
+                <td class="text-end">
+                  <button type="button" class="btn btn-sm btn-outline-primary me-1" (click)="edit(flight)">
+                    Edytuj
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-danger" (click)="delete(flight)">
+                    Usuń
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
