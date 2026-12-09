@@ -42,7 +42,7 @@ Cały ruch przechodzi przez jeden punkt wejścia (Nginx), który serwuje aplikac
 
 ### Konfiguracja i działanie wysyłki emaili
 
-Wszystkie obsługiwane zmienne środowiskowe opisano w pliku `.env.example`. Do lokalnego uruchomienia tworzenie pliku `.env` nie jest wymagane — system obsługuje trzy tryby pracy:
+Wszystkie obsługiwane zmienne środowiskowe opisano w pliku `.env.example`. Do lokalnego uruchomienia tworzenie pliku `.env` nie jest wymagane system obsługuje trzy tryby pracy:
 
 - **Lokalny serwer SMTP  Mailpit (domyślnie w Docker Compose, `MAIL_ENABLED=true`):** aplikacja wysyła sformatowaną wiadomość HTML przez protokół SMTP do lokalnego kontenera **Mailpit**. Wszystkie potwierdzenia można od razu podejrzeć w przeglądarce pod adresem **http://localhost:8025**.
 - **Tryb logowania w konsoli (`MAIL_ENABLED=false`):** wysyłkę SMTP można wyłączyć komendą `MAIL_ENABLED=false docker compose up`. Treść potwierdzenia trafi wtedy bezpośrednio do logów backendu (`docker compose logs -f backend`).
@@ -198,7 +198,7 @@ Frontend powstał w **Angularze** (Standalone Components, Bootstrap 5) i jest se
 
 
 <details>
-<summary><strong>Panel Administratora — rozwiń zrzuty ekranu (4 moduły)</strong></summary>
+<summary><strong>Panel Administratora rozwiń zrzuty ekranu (4 moduły)</strong></summary>
 
 #### Ekran główny / Lista lotów
 <img width="650" alt="Lista lotów" src="https://github.com/user-attachments/assets/321835fd-dd2e-46a4-bcaa-f239eb7345d8" />
