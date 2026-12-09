@@ -112,9 +112,17 @@ Logika domenowa oraz serwisy zostały pokryte **36 testami jednostkowymi** napis
 
 ### Uruchomienie testów
 
+### Uruchomienie testów
+
+Wymaga lokalnej Javy 21:
 ```bash
 cd backend
 ./gradlew test
+```
+
+Lub bez instalowania Javy (przez Docker, z głównego katalogu projektu):
+```bash
+docker run --rm -v "$PWD/backend:/app" -w /app eclipse-temurin:21-jdk ./gradlew test
 ```
 
 ### Zakres pokrycia testami
@@ -264,4 +272,5 @@ stateDiagram-v2
     CONFIRMED --> [*] : DELETE /{id}
     CANCELLED --> [*] : DELETE /{id}
     DEPARTED --> [*] : DELETE /{id}
+
 ```
