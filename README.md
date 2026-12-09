@@ -2,7 +2,6 @@
 
 Aplikacja full-stack do zarządzania lotami, pasażerami oraz rezerwacjami miejsc w samolocie. System został podzielony na **Strefę Pasażera** (przeglądanie lotów, interaktywna mapa miejsc, wyszukiwanie i zarządzanie rezerwacją) oraz **Panel Administratora** (pełny CRUD dla wszystkich encji).
 
-> **Środowisko produkcyjne (Live Demo):** *(link do wersji na VPS zostanie dodany wkrótce)*
 
 ---
 
@@ -13,7 +12,7 @@ Aplikacja full-stack do zarządzania lotami, pasażerami oraz rezerwacjami miejs
 | **Backend** | Java 21, Spring Boot 4.2, Spring Data JPA (Hibernate), Spring Validation, Spring Mail, Spring Security, Liquibase, Springdoc OpenAPI (Swagger) |
 | **Baza danych** | PostgreSQL 16 |
 | **Frontend** | Angular (Standalone Components, Signals), TypeScript, Bootstrap 5 |
-| **Infrastruktura** | Docker, Docker Compose, Nginx (reverse proxy dla /api oraz Swagger UI) |
+| **Infrastruktura** | Docker, Docker Compose, Nginx (reverse proxy dla `/api` oraz Swagger UI), Mailpit (lokalny serwer SMTP) |
 | **Testy** | JUnit 5, Mockito |
 
 ---
@@ -37,15 +36,17 @@ Cały ruch przechodzi przez jeden punkt wejścia (Nginx), który serwuje aplikac
 | **Aplikacja webowa (Frontend)** | http://localhost:4200 |
 | **Dokumentacja API (Swagger UI)** | http://localhost:4200/swagger-ui/index.html |
 | **Specyfikacja OpenAPI (JSON)** | http://localhost:4200/v3/api-docs |
+| **Podgląd wysłanych emaili (Mailpit)** | http://localhost:8025 |
 | **REST API (np. Postman / curl)** | http://localhost:4200/api/flights |
 
 
 ### Konfiguracja i działanie wysyłki emaili
 
-Wszystkie obsługiwane zmienne środowiskowe opisano w pliku `.env.example`. Do lokalnego uruchomienia tworzenie pliku `.env` nie jest wymagane — używane są bezpieczne wartości domyślne.
+Wszystkie obsługiwane zmienne środowiskowe opisano w pliku `.env.example`. Do lokalnego uruchomienia tworzenie pliku `.env` nie jest wymagane — system obsługuje trzy tryby pracy:
 
-* **Tryb lokalny (`MAIL_ENABLED=false`, domyślnie):** wysyłka przez zewnętrzny serwer SMTP jest wyłączona, dzięki czemu projekt uruchamia się bez podawania haseł pocztowych. Po utworzeniu rezerwacji pełna treść potwierdzenia (numer rezerwacji, numer lotu, data wylotu, miejsce) trafia do logów kontenera backendu `docker compose logs -f backend`.
-* **Tryb produkcyjny (`MAIL_ENABLED=true`):** po utworzeniu pliku `.env` i ustawieniu `MAIL_ENABLED=true` oraz `SMTP_PASS=<hasło>`, aplikacja wysyła sformatowaną wiadomość HTML przez serwer SMTP na adres email pasażera.
+- **Lokalny serwer SMTP — Mailpit (domyślnie w Docker Compose, `MAIL_ENABLED=true`):** aplikacja wysyła sformatowaną wiadomość HTML przez protokół SMTP do lokalnego kontenera **Mailpit**. Wszystkie potwierdzenia można od razu podejrzeć w przeglądarce pod adresem **http://localhost:8025**.
+- **Tryb logowania w konsoli (`MAIL_ENABLED=false`):** wysyłkę SMTP można wyłączyć komendą `MAIL_ENABLED=false docker compose up`. Treść potwierdzenia trafi wtedy bezpośrednio do logów backendu (`docker compose logs -f backend`).
+- **Zewnętrzny serwer SMTP (produkcja):** po utworzeniu pliku `.env` i ustawieniu zmiennych `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_AUTH=true` oraz `SMTP_STARTTLS=true`, aplikacja wysyła wiadomości na prawdziwe skrzynki pasażerów.
 
 # Architektura bazy danych
 
@@ -242,13 +243,11 @@ Backend zbudowany jest w klasycznej architekturze warstwowej: **Controller → S
   `ReservationService` nie wywołuje poczty bezpośrednio publikuje zdarzenie `ReservationCreatedEvent`. `MailService` nasłuchuje z użyciem `@Async` oraz `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)`. Dzięki temu:
   * rollback transakcji nigdy nie wyśle fałszywego potwierdzenia,
   * błąd serwera SMTP nie blokuje odpowiedzi HTTP ani nie cofa zapisu rezerwacji,
-  * dane pasażera w szablonie HTML są cofane (`HtmlUtils.htmlEscape`), a przy `MAIL_ENABLED=false` treść maila trafia do logów.
 * **Dopasowanie pasażera i ochrona danych:**
   Przy składaniu rezerwacji po znormalizowanym adresie email jeśli pasażer już istnieje, rezerwacja podpinana jest pod jego rekord bez duplikowania konta. Na publicznym formularzu celowo nie ma autouzupełniania danych po wpisaniu emaila, aby nie ujawniać danych osobowych osób trzecich na poziomie frontendu wiec jak ktos wpisze mail ktory już istenieje dane w rezerwacji będą tego pasażera nie pozwalamy miec 2 pasazerow/uztykowniko o jednym mailu.
 * **Ochrona przed problemem N+1 (`JOIN FETCH`):**
   W `ReservationRepository` zapytania pobierające rezerwacje ze szczegółami lotu i pasażera (`findByIdWithDetails`, `findByReservationNumber`, `findAllByPassengerEmail`, `findAllWithDetails`) wykorzystują `JOIN FETCH`, dzięki czemu powiązane encje ładowane są jednym zapytaniem SQL unikamy znanego problemu N+1.
 
-### Przepływ tworzenia rezerwacji (`POST /api/reservations`)
 
 ### Cykl życia rezerwacji (Diagram stanów)
 
