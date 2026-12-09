@@ -6,12 +6,12 @@ public record SeatNumber(int row, char column) {
 
     public static SeatNumber parse(String raw) {
         if (raw == null || raw.isBlank()) {
-            throw new IllegalArgumentException("Numer miejsca nie może być pusty");
+            throw new BusinessRuleException("Numer miejsca nie może być pusty");
         }
 
         String clean = raw.trim().toUpperCase();
         if (!clean.matches("^[1-9][0-9]?[A-I]$")) {
-            throw new IllegalArgumentException("Niepoprawny format miejsca: " + raw);
+            throw new BusinessRuleException("Niepoprawny format miejsca: " + raw);
         }
 
         int lastIndex = clean.length() - 1;
