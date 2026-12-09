@@ -188,28 +188,28 @@ Frontend powstał w **Angularze** (Standalone Components, Bootstrap 5) i jest se
   * **Panel Administratora:** pełny CRUD dla lotów, pasażerów i rezerwacji.
 
 ### Zrzuty ekranu
-
 #### Strefa Pasażera
 
 | Interaktywna mapa miejsc | Zarządzanie rezerwacją (zmiana miejsca / anulowanie) |
-| :---: | :---: | 
-| ![Mapa miejsc](docs/screenshots/01-booking-seat-map.png) | ![Moje rezerwacje](docs/screenshots/02-my-reservations.png) |
+| :---: | :---: |
+| <img width="450" alt="Interaktywna mapa miejsc" src="https://github.com/user-attachments/assets/01cbb72f-7715-49ee-adb0-dd35725e1b8c" /> | <img width="450" alt="Zarządzanie rezerwacją" src="https://github.com/user-attachments/assets/8dede937-4f20-461f-a078-c06331e4bba4" /> |
+
+
 
 <details>
 <summary><strong>Panel Administratora — rozwiń zrzuty ekranu (4 moduły)</strong></summary>
 
+#### Ekran główny / Lista lotów
+<img width="650" alt="Lista lotów" src="https://github.com/user-attachments/assets/321835fd-dd2e-46a4-bcaa-f239eb7345d8" />
 
 #### Zarządzanie lotami (CRUD)
-![Lista Lotow - Loty](docs/screenshots/06-admin-flights.png)
-
-#### Zarządzanie lotami (CRUD)
-![Panel Admina - Loty](docs/screenshots/03-admin-flights.png)
+<img width="650" alt="Zarządzanie lotami" src="https://github.com/user-attachments/assets/cb92c931-ed4e-47bc-9a63-380c13f4e8f5" />
 
 #### Zarządzanie pasażerami (CRUD)
-![Panel Admina - Pasażerowie](docs/screenshots/04-admin-passengers.png)
+<img width="650" alt="Zarządzanie pasażerami" src="https://github.com/user-attachments/assets/d2bc187b-f2b4-4866-878f-ccab32c30e95" />
 
 #### Zarządzanie rezerwacjami
-![Panel Admina - Rezerwacje](docs/screenshots/05-admin-reservations.png)
+<img width="650" alt="Zarządzanie rezerwacjami" src="https://github.com/user-attachments/assets/a40f58ff-03b1-482d-a378-a283b92c1c25" />
 
 </details>
 
