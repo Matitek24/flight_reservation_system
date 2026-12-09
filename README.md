@@ -44,7 +44,7 @@ Cały ruch przechodzi przez jeden punkt wejścia (Nginx), który serwuje aplikac
 
 Wszystkie obsługiwane zmienne środowiskowe opisano w pliku `.env.example`. Do lokalnego uruchomienia tworzenie pliku `.env` nie jest wymagane — system obsługuje trzy tryby pracy:
 
-- **Lokalny serwer SMTP — Mailpit (domyślnie w Docker Compose, `MAIL_ENABLED=true`):** aplikacja wysyła sformatowaną wiadomość HTML przez protokół SMTP do lokalnego kontenera **Mailpit**. Wszystkie potwierdzenia można od razu podejrzeć w przeglądarce pod adresem **http://localhost:8025**.
+- **Lokalny serwer SMTP  Mailpit (domyślnie w Docker Compose, `MAIL_ENABLED=true`):** aplikacja wysyła sformatowaną wiadomość HTML przez protokół SMTP do lokalnego kontenera **Mailpit**. Wszystkie potwierdzenia można od razu podejrzeć w przeglądarce pod adresem **http://localhost:8025**.
 - **Tryb logowania w konsoli (`MAIL_ENABLED=false`):** wysyłkę SMTP można wyłączyć komendą `MAIL_ENABLED=false docker compose up`. Treść potwierdzenia trafi wtedy bezpośrednio do logów backendu (`docker compose logs -f backend`).
 - **Zewnętrzny serwer SMTP (produkcja):** po utworzeniu pliku `.env` i ustawieniu zmiennych `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_AUTH=true` oraz `SMTP_STARTTLS=true`, aplikacja wysyła wiadomości na prawdziwe skrzynki pasażerów.
 
